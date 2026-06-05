@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER HEIST: PRO EDITION</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #030303;
+            color: #00ff66;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- প্রোফেশনাল গ্লিচ ও ইন্ট্রো অ্যানিমেশন --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-out;
+        }
+        .matrix-bg {
+            position: absolute;
+            color: rgba(0, 255, 102, 0.15);
+            font-size: 11px;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            user-select: none;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .loader-text {
+            font-size: 14px;
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+            animation: pulse 1.5s infinite;
+        }
+        .brand-container {
+            text-align: center;
+            animation: glitchIntro 4s forwards;
+        }
+        .brand-container h1 {
+            font-size: 36px;
+            letter-spacing: 8px;
+            color: #fff;
+            text-shadow: 0 0 10px #00ff66, 0 0 20px #00ff66;
+            margin-bottom: 15px;
+        }
+        .brand-container p {
+            font-size: 16px;
+            color: #00ff66;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+        }
+
+        /* --- মেইন গেম ইন্টারফেস --- */
+        #game-container {
+            width: 95%;
+            max-width: 900px;
+            height: 90vh;
+            border: 1px solid #00ff66;
+            box-shadow: 0 0 30px rgba(0, 255, 102, 0.15);
+            display: flex;
+            flex-direction: column;
+            background-color: #050505;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+        #terminal-header {
+            background-color: #00ff66;
+            color: #000;
+            padding: 8px 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #ff3333;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1s infinite;
+        }
+        #monitor-screen {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-bottom: 1px solid #00ff66;
+            background-image: linear-gradient(rgba(0, 255, 102, 0.02) 50%, rgba(0, 0, 0, 0.2) 50%);
+            background-size: 100% 4px;
+        }
+        .log-row {
+            max-width: 90%;
+            line-height: 1.5;
+            font-size: 15px;
+            animation: fadeInRow 0.3s ease-out forwards;
+        }
+        .mentor-msg {
+            color: #00ffbb;
+            border-left: 3px solid #00ffbb;
+            padding-left: 12px;
+        }
+        .system-msg {
+            color: #ffffff;
+            opacity: 0.8;
+        }
+        .alert-msg {
+            color: #ff3333;
+            font-weight: bold;
+            border: 1px dashed #ff3333;
+            padding: 15px;
+            background: rgba(255, 51, 51, 0.05);
+        }
+        .success-msg {
+            color: #00ff66;
+            font-weight: bold;
+            border: 1px solid #00ff66;
+            padding: 15px;
+            background: rgba(0, 255, 102, 0.05);
+            text-align: center;
+        }
+        #input-panel {
+            padding: 20px;
+            background-color: #020202;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-node {
+            background-color: rgba(0, 255, 102, 0.02);
+            color: #00ff66;
+            border: 1px solid #00ff66;
+            padding: 14px 20px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .option-node:hover {
+            background-color: #00ff66;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+            transform: translateX(5px);
+        }
+
+        /* --- কী-ফ্রেম অ্যানিমেশনসমূহ --- */
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+        @keyframes fadeInRow {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes glitchIntro {
+            0% { opacity: 0; transform: skewX(-10deg) scale(0.95); filter: blur(3px); }
+            10% { opacity: 1; transform: skewX(0deg) scale(1); filter: blur(0px); }
+            15% { transform: skewX(20deg); color: #ff3333; }
+            17% { transform: skewX(0deg); color: #fff; }
+            85% { opacity: 1; transform: scale(1); filter: blur(0px); }
+            100% { opacity: 0; transform: scale(1.03); filter: blur(4px); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="intro-screen">
+    <div class="matrix-bg" id="matrix"></div>
+    <div class="loader-text">[SYS_STATUS]: BYPASSING SECURE PROXY... OVERRIDE_OK</div>
+    <div class="brand-container">
+        <h1>CYBER HEIST</h1>
+        <p>By Sohan Mridha</p>
+        <p style="font-size: 13px; color: #888; margin-top: 5px;">10MS Afflicted Partners</p>
+    </div>
+</div>
+
+<div id="game-container">
+    <div id="terminal-header">
+        <span>MAIN_CORE_TERMINAL://ROOT_USER</span>
+        <div>SYSTEM STATUS: ACTIVE <span class="status-dot"></span></div>
+    </div>
+    <div id="monitor-screen"></div>
+    <div id="input-panel"></div>
+</div>
+
+<script>
+    // --- অডিও সিন্থেসাইজার ইঞ্জিন (সাউন্ড ইফেক্টস) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playBeep(freq, type, duration, vol) {
+        try {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    const sound = {
+        type: () => playBeep(600, 'square', 0.05, 0.02),
+        click: () => playBeep(800, 'sine', 0.1, 0.05),
+        alert: () => {
+            playBeep(150, 'sawtooth', 0.4, 0.2);
+            setTimeout(() => playBeep(120, 'sawtooth', 0.4, 0.2), 150);
+        },
+        success: () => {
+            playBeep(523.25, 'sine', 0.15, 0.1);
+            setTimeout(() => playBeep(659.25, 'sine', 0.15, 0.1), 100);
+            setTimeout(() => playBeep(783.99, 'sine', 0.3, 0.1), 200);
+        }
+    };
+
+    // ম্যাট্রিক্স ব্যাকগ্রাউন্ড ইফেক্ট জেনারেটর
+    const matrixContainer = document.getElementById('matrix');
+    let matrixText = "";
+    for(let i=0; i<30; i++) {
+        matrixText += Math.random().toString(2).substr(2, 40) + "<br>";
+    }
+    matrixContainer.innerHTML = matrixText;
+
+    const introScreen = document.getElementById('intro-screen');
+    const gameContainer = document.getElementById('game-container');
+    const monitor = document.getElementById('monitor-screen');
+    const inputPanel = document.getElementById('input-panel');
+
+    // ৫.৫ সেকেন্ড পর মেইন গেম অন হবে
+    setTimeout(() => {
+        introScreen.style.opacity = '0';
+        setTimeout(() => {
+            introScreen.style.display = 'none';
+            gameContainer.style.opacity = '1';
+            sound.success();
+            runEngine('lvl1_entry');
+        }, 800);
+    }, 5500);
+
+    // --- ১ থেকে ৬ লেভেলের প্রফেশনাল ডেটাবেজ ---
+    const levelDatabase = {
+        // LEVEL 1
+        lvl1_entry: {
+            text: "[SYSTEM]: ডার্কনেট নোড ভেরিফাইড। সেশন আইডি: #0X88A2<br>[MENTOR]: সোহান! অবশেষে মেইন পোর্টে কানেক্ট হতে পেরেছো। আমাদের সামনে বড় প্রজেক্ট। ব্যাংকের সেন্ট্রাল ডেটাবেজে ঢুকতে হলে প্রথমে তাদের এক্সটার্নাল রাউটারটা ফ্লাড করতে হবে। কোন টাইপ অ্যাটাক লঞ্চ করবে?",
+            type: "mentor-msg",
+            options: [
+                { text: "[CMD]: Launch SYN Flood Attack (Distributed DOS)", target: "lvl2_entry" },
+                { text: "[CMD]: Send Custom ICMP Ping Packets", target: "lvl1_fail" }
+            ]
+        },
+        lvl1_fail: {
+            text: "[SYSTEM ALERT]: ফায়ারওয়াল আপনার সাধারণ পিং ফিল্টার করে ফেলেছে এবং আইপি ফ্ল্যাগড করেছে! রুট লস্ট।",
+            type: "alert-msg",
+            options: [{ text: "রিবুট সিস্টেম (Restart Application)", target: "lvl1_entry" }]
+        },
+
+        // LEVEL 2
+        lvl2_entry: {
+            text: "[SYSTEM]: রাউটার বাফার ওভারফ্লো সাকসেসফুল! সিকিউরিটি গেট ওপেনড।<br>[MENTOR]: পারফেক্ট, রাউটার ডাউন! এখন আমরা লোকাল নেটওয়ার্কে আছি। ব্যাংকের সিনিয়র লোন অফিসারের কম্পিউটারে ঢুকতে হবে। তার সিস্টেমে একটা ব্যাকডোর স্ক্রিপ্ট পুশ করতে হবে। কোন মেথড সেফ হবে?",
+            type: "mentor-msg",
+            options: [
+                { text: "[METHOD]: Spoof PDF Invoice with Embedded Macro Executable", target: "lvl3_entry" },
+                { text: "[METHOD]: Direct Brute-Force via Local SMB Port 445", target: "lvl2_fail" }
+            ]
+        },
+        lvl2_fail: {
+            text: "[SYSTEM ALERT]: লোকাল ফায়ারওয়াল আইডিস (IDS) রিয়েল-টাইম ব্রুট ফোর্সিং স্ক্যান ডিটেক্ট করে ফেলেছে। অ্যালার্ম ট্রিগার্ড!",
+            type: "alert-msg",
+            options: [{ text: "রিবুট সিস্টেম (Restart Application)", target: "lvl1_entry" }]
+        },
+
+        // LEVEL 3
+        lvl3_entry: {
+            text: "[SYSTEM]: অফিসার ম্যাক্রো ফাইল রান করেছে। রিমোট সেল (Reverse Shell) এস্টাব্লিশড।<br>[MENTOR]: চমৎকার! আমরা অফিসারের মেশিনে ঢুকে গেছি। এবার এই মেশিন থেকে প্রিভিলেজ এসকেলেশন (Privilege Escalation) করে ডোমেইন অ্যাডমিন একাউন্টের পাসওয়ার্ড হ্যাশ ডাম্প করতে হবে। কোন টুল রান করবে?",
+            type: "mentor-msg",
+            options: [
+                { text: "[EXEC]: Run Mimikatz dump on LSASS process memory", target: "lvl4_entry" },
+                { text: "[EXEC]: Clear Windows Event Logs to find plain texts", target: "lvl3_fail" }
+            ]
+        },
+        lvl3_fail: {
+            text: "[SYSTEM ALERT]: উইন্ডোজ ডিফেন্ডার রিয়েল-টাইম ক্লিয়ারিং ডিটেক্ট করে অ্যাডমিন অ্যালার্ট রেস করেছে। কানেকশন টার্মিনেটেড।",
+            type: "alert-msg",
+            options: [{ text: "রিবুট সিস্টেম (Restart Application)", target: "lvl1_entry" }]
+        },
+
+        // LEVEL 4
+        lvl4_entry: {
+            text: "[SYSTEM]: অ্যাডমিন পাসওয়ার্ড হ্যাশ রিট্রিভড: 5F4DCC3B5AA765D61D8327DEB882CF99<br>[MENTOR]: জোশ! হ্যাশটা ক্র্যাক করে আমরা মেইন ডোমেইন কন্ট্রোলার প্যানেলে ঢুকে গেছি। এবার সেন্ট্রাল এসকিউএল (SQL) ডাটাবেজের ভেতরে ঢুকে ব্যাংকের প্রধান ভল্টের সিকিউরিটি টোকেন ডেটা মডিফাই করতে হবে। কোন ইনজেকশন কুয়েরি পুশ করবে?",
+            type: "mentor-msg",
+            options: [
+                { text: "[QUERY]: ' UNION SELECT null, token_key FROM secure_vault_auth --", target: "lvl5_entry" },
+                { text: "[QUERY]: DROP TABLE secure_vault_auth; --", target: "lvl4_fail" }
+            ]
+        },
+        lvl4_fail: {
+            text: "[SYSTEM ALERT]: ডেটাবেজ ক্র্যাশ করেছে! টেবিল ড্রপ করায় ইন্টারনাল ডেটাবেজ অ্যাডমিনিস্ট্রেটরদের কাছে রেড অ্যালার্ট গেছে।",
+            type: "alert-msg",
+            options: [{ text: "রিবুট সিস্টেম (Restart Application)", target: "lvl1_entry" }]
+        },
+
+        // LEVEL 5
+        lvl5_entry: {
+            text: "[SYSTEM]: মাস্টার টোকেন কি এক্সট্র্যাক্টড: vault_key_2026_master_alpha<br>[MENTOR]: ওহ ভাই! আমরা একদম শেষ ধাপে। মেইন ফান্ড ট্রান্সফার সার্ভারে রুট পারমিশন মিলেছে। এখন ১ বিলিয়ন ডলার ক্রিপ্টো ওয়ালেটে ডাইভার্ট করতে হবে। কিন্তু সার্ভার আমাদের আইপি ট্র্যাক করছে। ট্র্যাক এভোয়েড করতে কোন প্রোটোকল রুট করবে?",
+            type: "mentor-msg",
+            options: [
+                { text: "[ROUTE]: Tunnel through Onion Tor Relays with Multi-layer Proxies", target: "lvl6_entry" },
+                { text: "[ROUTE]: Direct high-speed VPN tunnel to destination server", target: "lvl5_fail" }
+            ]
+        },
+        lvl5_fail: {
+            text: "[SYSTEM ALERT]: আইএসপি (ISP) ভিপিএন গেটওয়ে ব্লক করে দিয়েছে। মেইন আইপি এক্সপোজড! সাইবার পুলিশ লোকেশন ট্র্যাক করছে!",
+            type: "alert-msg",
+            options: [{ text: "রিবুট সিস্টেম (Restart Application)", target: "lvl1_entry" }]
+        },
+
+        // LEVEL 6 (FINAL LEVEL)
+        lvl6_entry: {
+            text: "[SYSTEM]: নেটওয়ার্ক ট্রেস সাকসেসফুলি রিমুভড। ফান্ড ট্রান্সফার ইনিশিয়েটেড...<br>[MENTOR]: সোহান! ফান্ড ট্রান্সফার স্ক্রিনে একটা লাস্ট ক্রিপ্টোগ্রাফিক লকিং ইকুয়েশন চলে এসেছে। ৩ সেকেন্ডের মধ্যে এই হেক্সাডেসিমাল কোড ডিক্রিপ্ট করতে হবে: '0xF + 0xA' এর মান ডেসিমাল সংখ্যায় কত হবে? জলদি কর!",
+            type: "mentor-msg",
+            options: [
+                { text: "[DECRYPT]: Output Value = 25", target: "game_ultimate_win" },
+                { text: "[DECRYPT]: Output Value = 15", target: "lvl6_fail" }
+            ]
+        },
+        lvl6_fail: {
+            text: "[SYSTEM ALERT]: ভুল ক্রিপ্টো ক্যালকুলেশন! সিস্টেমে সেলফ-ডিক্ট্রাক্ট সিকোয়েন্স চালু হয়েছে। ডাটাবেজ লকিং ডাউন চিরতরে।",
+            type: "alert-msg",
+            options: [{ text: "রিবুট সিস্টেম (Restart Application)", target: "lvl1_entry" }]
+        },
+
+        game_ultimate_win: {
+            text: "[SYSTEM]: ট্রানজেকশন সাকসেসফুল! ১,০০০,০০০,০০০ ডলার ওয়ালেটে ক্রেডিট হয়েছে।<br><br>[MENTOR]: উউউহুউউ! উই ডিড ইট ম্যান! আমরা ডার্কনেটের ইতিহাসে সবচেয়ে বড় হাইস্ট কমপ্লিট করলাম। সব ট্রাফিকের ফুটপ্রিন্ট সম্পূর্ণ ভ্যানিশ। সোহান মৃধা এবং ১০এমএস এফ্লিক্টেড পার্টনার্স এখন সাইবার ওয়ার্ল্ডের আনডিস্পিউটেড কিং! চলো এবার অফলাইন হওয়া যাক।",
+            type: "success-msg",
+            options: [{ text: "[EXIT]: রিস্টার্ট নতুন মিশন (Play Again)", target: "lvl1_entry" }]
+        }
+    };
+
+    // --- গেম প্রসেসিং ইঞ্জিন ---
+    function runEngine(nodeKey) {
+        const data = levelDatabase[nodeKey];
+        
+        // সাউন্ড ইফেক্ট লজিক
+        if (nodeKey.includes('fail')) {
+            sound.alert();
+        } else if (nodeKey.includes('win')) {
+            sound.success();
+        } else {
+            sound.click();
+        }
+
+        // নতুন রো জেনারেট করা
+        const logBox = document.createElement('div');
+        logBox.className = `log-row ${data.type}`;
+        
+        if(nodeKey === 'lvl1_entry') {
+            monitor.innerHTML = '';
+        }
+
+        monitor.appendChild(logBox);
+        
+        // টাইপিং ইফেক্ট সিমুলেশন
+        let charIndex = 0;
+        const rawText = data.text;
+        
+        function typeText() {
+            if (charIndex < rawText.length) {
+                // ট্যাগ হ্যান্ডেলিং করার জন্য
+                if(rawText.substr(charIndex, 4) === '<br>') {
+                    logBox.innerHTML += '<br>';
+                    charIndex += 4;
+                } else {
+                    logBox.innerHTML += rawText.charAt(charIndex);
+                    charIndex++;
+                    if(charIndex % 3 === 0) sound.type(); // প্রতি ৩ ক্যারেক্টারে টাইপিং সাউন্ড
+                }
+                setTimeout(typeText, 6); // সুপার ফাস্ট টাইপিং
+                monitor.scrollTop = monitor.scrollHeight;
+            } else {
+                // টাইপিং শেষ হলে বাটন শো করবে
+                renderControlButtons(data.options);
+            }
+        }
+        
+        typeText();
+    }
+
+    function renderControlButtons(options) {
+        inputPanel.innerHTML = '';
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-node';
+            btn.innerText = opt.text;
+            btn.onclick = () => {
+                inputPanel.innerHTML = ''; // বাটন গায়েব করা রি-ক্লিক এড়াতে
+                runEngine(opt.target);
+            };
+            inputPanel.appendChild(btn);
+        });
+    }
+</script>
+
+</body>
+</html>
+
